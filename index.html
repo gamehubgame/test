@@ -37,6 +37,8 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.1;font-weight:700}
 .lvls{display:flex;gap:12px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;padding:6px 6px 10px;margin:0 -6px;scroll-padding:0 6px}
 .lv{flex:none;scroll-snap-align:start;width:150px;min-height:110px;text-align:left;font:inherit;border:0;border-radius:16px;padding:12px;color:#fff;cursor:pointer;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 0 0 3px transparent;display:flex;flex-direction:column;gap:2px}
 .lv.on{box-shadow:inset 0 0 0 4px #fff,0 0 0 3px var(--acc)}
+.tm{font-size:26px;font-weight:700;margin:8px 0 2px;color:#14213d}.tm small{display:block;font-size:13px;font-weight:600;opacity:.75}.tm.nb{color:#1d6b33}.tm.nb small{opacity:1}
+.lv .bt{font-weight:700;color:#ffd23f}
 .lv:disabled{filter:grayscale(1) brightness(.7);cursor:default}
 .lv b{font-size:17px;text-shadow:0 1px 2px #0006}.lv span{font-size:14px;text-shadow:0 1px 2px #0006}
 .st{color:#ffd23f;font-size:20px!important;letter-spacing:2px}
@@ -57,6 +59,7 @@ button:focus-visible{outline:3px solid #14213d;outline-offset:3px}
 .woh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #14213d55;padding-bottom:6px;font-size:15px;letter-spacing:.03em}
 .pri{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e5e7eb}.pri.phigh{background:#ffe1b3}.pri.purgent{background:#ffc9c2}.pri.pcritical{background:#d62828;color:#fff}
 .wom{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:8px 0}.wom i,.woc i{display:block;font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
+.wobt{margin:0 0 6px;font-weight:700}.wobt i{display:block;font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6;font-weight:400}
 .woc{background:#f1f5fb;border-radius:8px;padding:6px 8px;margin-bottom:4px}.woT{margin:8px 0 0}.woT li{font-size:14px}
 .ctl{width:100%;font:inherit;font-size:15px;min-height:44px;margin-top:4px;border:2px solid #dbe3ef;border-radius:12px;background:#f7f9fc;color:#14213d;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.seg button{font:inherit;text-align:left;min-height:56px;padding:8px 10px;border-radius:12px;border:2px solid #dbe3ef;background:#f7f9fc;color:#14213d;cursor:pointer;display:flex;flex-direction:column}.seg button.on{border-color:#1f7ae0;background:#e6f0ff}.seg b{font-size:15px}.seg span{font-size:12px;color:#5b6a85}
@@ -100,7 +103,8 @@ function load(d){let j=d&&(d.up||d.ups)?d:null;if(!j)try{j=JSON.parse(localStora
   if(j&&(j.up||j.ups)){S={...S,...j};if(!j.v2)S.v2=0;if(!j.v3)S.v3=0;if(!j.wal){S.wal=[j.coins||0,0,0,0,0,0];S.ups=[{...U0(),...(j.up||{})}]}delete S.coins;delete S.up}
   if(!S.v2){for(const u of S.ups)if(u)for(const k in u)u[k]*=2;S.v2=1}
   if(!S.v3){S.wal=[0,...(S.wal||[])];S.ups=[U0(),...(S.ups||[])];S.best=[0,...(S.best||[])];S.stars=[S.tutDone?7:0,...(S.stars||[])];S.lv=(S.lv||0)+1;S.unl=S.tutDone?(S.unl||1)+1:1;if(!S.tutDone)S.lv=0;S.v3=1}
-  for(let i=0;i<LV.length;i++){if(typeof S.wal[i]!=='number')S.wal[i]=0;if(!S.ups[i])S.ups[i]=U0()}}
+  if(!Array.isArray(S.bt))S.bt=[];for(let i=0;i<LV.length;i++){if(typeof S.wal[i]!=='number')S.wal[i]=0;if(!S.ups[i])S.ups[i]=U0()}}
+const fmtT=t=>{const m=Math.floor(t/60),x=t-m*60;return m+':'+(x<10?'0':'')+x.toFixed(1)};
 const UPG=()=>S.ups[S.lv]||(S.ups[S.lv]=U0()),MAXU=10,UV=()=>{if(FREE)return{sling:0,wing:3,aero:3,rocket:0};const q=UPG();return{sling:q.sling/2,wing:q.wing/2,aero:q.aero/2,rocket:q.rocket/2}};
 function save(){try{localStorage.setItem('slingFlyer',JSON.stringify(S))}catch(e){}}
 
@@ -1000,7 +1004,7 @@ function step(dt){if(P.ramp>0){P.ramp-=P.rv*dt;P.pos.copy(ANCH).addScaledVector(
   if(P.pos.y>CEIL)P.vel.y-=(P.pos.y-CEIL)*4*dt;
   P.pos.addScaledVector(P.vel,dt);
   {const gm=L().goal;if(!TRAIN&&!P.dead&&!run.on&&P.pos.z<=-gm+.4){const bx=(P.pos.x-BTNX)/(SWW+.35),by=(P.pos.y-BTNY)/(SWH+.35);
-    if(bx*bx+by*by<1){run.on=1;P.pos.z=-gm+.5;P.vel.set(0,0,0);machineOn();shake=1.5;burst(P.pos,'#2bff7a',40,18);say('MACHINE ON!','#7dff9a');run.dist=gm;endFlight();startCine();return}
+    if(bx*bx+by*by<1){run.on=1;P.pos.z=-gm+.5;P.vel.set(0,0,0);run.time=tFly;machineOn();shake=1.5;burst(P.pos,'#2bff7a',40,18);say('MACHINE ON!','#7dff9a');run.dist=gm;endFlight();startCine();return}
     P.pos.z=-gm+.6;P.vel.z=Math.abs(P.vel.z)*.2;P.vel.x*=.3;shake=2;burst(P.pos,'#ffd23f',20);say('Missed the switch!','#ffb0a0');hurt(48)}}
   if(P.pos.y<=0){P.pos.y=0;const w=L().water;
     if(P.vel.y<-14&&!w&&P.bounce<6){P.vel.y*=-.42;P.vel.x*=.82;P.vel.z*=.82;P.bounce++;P.q.copy(levelQ(.2));shake=1;burst(P.pos,L().top,12)}
@@ -1049,25 +1053,33 @@ function endFlight(){mode='done';endT=1.2;
   got.forEach((g,i)=>{if(g&&!(st&1<<i)){nst|=1<<i;bonus+=25*(lv+1)}});
   const earn=Math.floor(d*1)+run.coins*5+run.rings*10;
   const prev=S.best[lv]||0;S.best[lv]=Math.max(prev,d);S.stars[lv]=nst;S.wal[S.lv]+=earn+bonus;
-  const unlocked=got[0]&&lv+1<LV.length&&S.unl<lv+2;if(got[0])S.unl=Math.max(S.unl,Math.min(LV.length,lv+2));save();
-  run.res={d,earn,bonus,got,prev,unlocked}}
+  const unlocked=got[0]&&lv+1<LV.length&&S.unl<lv+2;if(got[0])S.unl=Math.max(S.unl,Math.min(LV.length,lv+2));
+  const time=got[0]&&run.time?run.time:0,prevT=S.bt[lv]||0,newT=time&&(!prevT||time<prevT);if(newT)S.bt[lv]=time;save();
+  run.res={d,earn,bonus,got,prev,unlocked,time,prevT,newT}}
 // ---------- menus ----------
 const starStr=i=>{const s=S.stars[i]||0;return[0,1,2].map(b=>`<span style="opacity:${s&1<<b?1:.3}">★</span>`).join('')};
 function objList(l,r){const lv=LV.indexOf(l),st=S.stars[lv]||0,it=[[`Restore power: flip the ON switch at ${l.goal} m`,r?(r.got[0]?'ON':r.d+' m'):'',r?r.got[0]:st&1],[`Replace ${l.rings} group gaskets: fly through ${l.rings} O-rings`,r?run.rings+'/'+l.rings:'',r?r.got[1]:st&2],[`Pull ${l.coins} parts: grab ${l.coins} coins in one flight`,r?run.coins+'/'+l.coins:'',r?r.got[2]:st&4]],done=it.every(x=>x[2]);
   return`<div class="wo"><div class="woh"><b>WORK ORDER #ORS-${1040+lv}</b><span class="pri p${(l.pri||'Normal').toLowerCase()}">${l.pri||'Normal'}</span></div>
-  <div class="wom"><span><i>Site</i>${l.site||l.n}</span><span><i>Tech</i>You</span><span><i>Status</i>${done?'Complete':r?'In progress':'Open'}</span></div>
+  <div class="wom"><span><i>Site</i>${l.site||l.n}</span><span><i>Tech</i>You</span><span><i>Status</i>${done?'Complete':r?'In progress':'Open'}</span></div>${S.bt[lv]?`<div class="wobt"><i>Best time to power-up</i>\u23f1 ${fmtT(S.bt[lv])}</div>`:''}
   <div class="woc"><i>Complaint</i>${l.issue||''}</div>
   <ol class="obj woT">${it.map(([a,b,ok])=>`<li class="${ok?'ok':''}"><span>${ok?'\u2611':'\u2610'} ${a}</span><span>${b}</span></li>`).join('')}</ol></div>`}
 function home(){const pl=ui.querySelector('.lvls'),sl=pl?pl.scrollLeft:null,st=pl?ui.scrollTop:null;homeUI();const nl=ui.querySelector('.lvls');if(!nl)return;if(sl!==null){nl.scrollLeft=sl;ui.scrollTop=st}else{const on=nl.querySelector('.lv.on');if(on)nl.scrollLeft=Math.max(0,on.offsetLeft-nl.offsetLeft-12)}}
 function homeUI(){mode='menu';setLevel();ui.hidden=false;const l=L();
   ui.innerHTML=`<div class="panel"><img src="${LOGO.src}" alt="One Repair Solutions" style="height:30px;display:block;margin:0 0 10px"><h1>Sling Flyer</h1><p class="sub" style="margin:4px 0 0">One Repair Solutions · Café Equipment Warehouse</p>${L().school?'<span class="coins">Start here</span>':`<span class="coins">${S.wal[S.lv]} ${CUR[S.lv]}</span>`}
-  <div class="lvls">${LV.map((v,i)=>`<button class="lv ${i===S.lv?'on':''}" data-act="lv" data-i="${i}" ${i>=S.unl?'disabled':''} style="--a:${v.sky[0]};--b:${v.hill}"><b>${i+1}. ${v.n}</b><span>${v.school?'Learn to fly':'Goal '+v.goal+' m'}</span><span>${v.school?((S.stars[0]||0)?'Completed':'Required first'):'Best '+(S.best[i]||0)+' m · '+S.wal[i]+' '+CUR[i]}</span><span class="st">${i>=S.unl?'Locked':starStr(i)}</span></button>`).join('')}</div>
+  <div class="lvls">${LV.map((v,i)=>`<button class="lv ${i===S.lv?'on':''}" data-act="lv" data-i="${i}" ${i>=S.unl?'disabled':''} style="--a:${v.sky[0]};--b:${v.hill}"><b>${i+1}. ${v.n}</b><span>${v.school?'Learn to fly':'Goal '+v.goal+' m'}</span><span>${v.school?((S.stars[0]||0)?'Completed':'Required first'):'Best '+(S.best[i]||0)+' m · '+S.wal[i]+' '+CUR[i]}</span>${S.bt[i]?`<span class="bt">\u23f1 ${fmtT(S.bt[i])}</span>`:''}<span class="st">${i>=S.unl?'Locked':starStr(i)}</span></button>`).join('')}</div>
   <p class="sub" style="margin:10px 0 0">${l.n} ${l.school?'· complete it to unlock ORS Warehouse':''}</p>${l.school?`<ul class="obj">${['Learn ailerons, elevator and rudder','Fly through red O-rings and grab coins','Fire the rocket booster and refuel','Tour the Hangar and buy your first upgrade'].map(t=>`<li class="${(S.stars[0]||0)?'ok':''}"><span>${(S.stars[0]||0)?'✓ ':''}${t}</span></li>`).join('')}</ul>`:objList(l)}
   <button class="ctl" data-act="ctl">Pitch controls: <b>${S.arc?'Simple (up = climb)':'Pilot (pull down = climb)'}</b></button>
   <div class="row"><button class="btn" data-act="fly">${L().school?'Start training':'Fly!'}</button>${L().school?'':'<button class="btn alt" data-act="shop">Upgrades</button>'}</div>
    
   <button class="btn alt" data-act="freemenu" style="width:100%;margin-top:12px;background:#14213d;box-shadow:0 5px 0 #000">Free Flight mode</button>
+  ${S.bt.some(x=>x)?'<button class="btn alt" data-act="share" style="width:100%;margin-top:10px">\u23f1 Share my best times</button>':''}
   <button class="ctl" data-act="reset" style="margin-top:14px;color:#b3261e">Reset all progress</button></div>`}
+function timesText(){const rows=LV.map((l,i)=>l.school?null:`${l.n}: ${S.bt[i]?fmtT(S.bt[i]):'not done yet'}`).filter(Boolean);
+  const tot=LV.every((l,i)=>l.school||S.bt[i])?LV.reduce((a,l,i)=>a+(l.school?0:S.bt[i]),0):0;
+  return`Sling Flyer \u00b7 One Repair Solutions\nMy best power-up times:\n${rows.join('\n')}${tot?`\nTotal: ${fmtT(tot)}`:''}\nCan you beat me?`}
+function shareTimes(){const t=timesText(),show=msg=>{ui.innerHTML=`<div class="panel"><h2>My best times</h2><p class="sub" style="margin:0 0 8px">${msg}</p><textarea readonly style="width:100%;min-height:200px;font:inherit;font-size:14px;padding:10px;border-radius:12px;border:2px solid #d6dbe4">${t}</textarea><div class="row"><button class="btn alt" data-act="home">Home</button></div></div>`;const ta=ui.querySelector('textarea');ta.focus();ta.select()};
+  const clip=()=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>show('Copied! Paste it in a text or group chat.'),()=>show('Copy this and send it to your team:')):show('Copy this and send it to your team:');
+  if(navigator.share)navigator.share({title:'Sling Flyer best times',text:t}).catch(e=>{if(e&&e.name==='AbortError')return;clip()});else clip()}
 let TESTEND=null;
 function testDone(){TESTEND=null;CINE=null;cpClear();home()}
 
@@ -1083,14 +1095,14 @@ function shop(){mode='menu';ui.hidden=false;
   <div class="row">${HT===0?'':`<button class="btn" data-act="fly">${HT===1?'Start flying!':'Fly!'}</button><button class="btn alt" data-act="home">Home</button>`}</div></div>`}
 function results(){const r=run.res,l=L();ui.hidden=false;
   ui.innerHTML=`<div class="panel"><p class="sub" style="margin:0">${l.n}</p><div class="big">${r.d} m</div>
-  ${run.wrecked?'<p style="margin:4px 0 0;color:#d62828"><b>Your plane was wrecked!</b> Dodge the equipment or grab a repair.</p>':''}<p class="sub" style="margin:4px 0 0">${r.d>r.prev?'New best!':'Best: '+r.prev+' m'}</p>${objList(l,r)}
+  ${run.wrecked?'<p style="margin:4px 0 0;color:#d62828"><b>Your plane was wrecked!</b> Dodge the equipment or grab a repair.</p>':''}<p class="sub" style="margin:4px 0 0">${r.d>r.prev?'New best!':'Best: '+r.prev+' m'}</p>${r.time?`<div class="tm${r.newT?' nb':''}">\u23f1 ${fmtT(r.time)}<small>${r.newT?(r.prevT?`NEW BEST TIME! ${(r.prevT-r.time).toFixed(1)} s faster`:'FIRST TIME ON THE BOARD!'):`Best time ${fmtT(r.prevT)} \u00b7 ${(r.time-r.prevT).toFixed(1)} s behind`}</small></div>`:''}${objList(l,r)}
   <p style="margin:0">Earned <b>${r.earn}</b> ${CUR[S.lv]}${r.bonus?` + <b>${r.bonus}</b> objective bonus`:''}. You have <b>${S.wal[S.lv]}</b> ${CUR[S.lv]} to spend in ${l.n}.</p>
   ${r.unlocked?`<p style="margin:8px 0 0;color:#1d6b33"><b>${LV[S.lv+1].n} unlocked!</b> It has its own currency, ${CUR[S.lv+1]}, starting at 0, and its own upgrades. Your ${CUR[S.lv]} stay here in ${l.n}.</p>`:''}
   <div class="row">${r.unlocked?`<button class="btn" data-act="next">Next level</button>`:''}<button class="btn ${r.unlocked?'alt':''}" data-act="fly">Fly again</button><button class="btn alt" data-act="shop">Upgrades</button></div>
   <button class="btn quit" data-act="quit" style="width:100%;margin-top:12px">Quit to main menu</button></div>`}
 ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(a==='showok')showEnd();else if(a==='lv'){S.lv=+b.dataset.i;save();home()}else if(a==='fly'){HT=null;if(L().school)startTraining();else newFlight()}else if(a==='shop')shop();else if(a==='home'){HT=null;home()}else if(a==='resume')closeOptions();else if(a==='restart'){PAUSED=false;const t=TRAIN;if(t)startTraining();else newFlight()}else if(a==='quit')quitToMenu();
-  else if(a==='reset'){if(b.dataset.c){S={fp:S.fp,fw:S.fw,arc:S.arc,v2:1,v3:1,wal:[0,0,0,0,0,0,0],ups:[],lv:0,unl:1,best:[],stars:[]};for(let i=0;i<LV.length;i++)S.ups[i]=U0();save();home()}else{b.dataset.c=1;b.innerHTML='<b>Tap again to erase everything</b>: levels, currency, upgrades and bests'}}
+  if(a==='showok')showEnd();else if(a==='share')shareTimes();else if(a==='lv'){S.lv=+b.dataset.i;save();home()}else if(a==='fly'){HT=null;if(L().school)startTraining();else newFlight()}else if(a==='shop')shop();else if(a==='home'){HT=null;home()}else if(a==='resume')closeOptions();else if(a==='restart'){PAUSED=false;const t=TRAIN;if(t)startTraining();else newFlight()}else if(a==='quit')quitToMenu();
+  else if(a==='reset'){if(b.dataset.c){S={fp:S.fp,fw:S.fw,arc:S.arc,v2:1,v3:1,wal:[0,0,0,0,0,0,0],ups:[],lv:0,unl:1,best:[],stars:[],bt:[]};for(let i=0;i<LV.length;i++)S.ups[i]=U0();save();home()}else{b.dataset.c=1;b.innerHTML='<b>Tap again to erase everything</b>: levels, currency, upgrades and bests'}}
   else if(a==='ctl2'){S.arc=!S.arc;save();openOptions()}else if(a==='freemenu')freeMenu();else if(a==='tut')startTraining();else if(a==='fplane'){S.fp=b.dataset.k;save();freeMenu()}else if(a==='fwind'){S.fw=+b.dataset.k;save();freeMenu()}else if(a==='free')startFree(+b.dataset.i);else if(a==='ctl'){S.arc=!S.arc;save();home()}
   else if(a==='next'){S.lv++;save();newFlight()}
   else if(a==='buy'){const u=UP.find(x=>x.k===b.dataset.k),cost=u.cost[UPG()[u.k]];if(S.wal[S.lv]>=cost&&UPG()[u.k]<MAXU){const t0=curTier();S.wal[S.lv]-=cost;UPG()[u.k]++;save();if(HT===0)HT=1;const t1=curTier();if(t1>t0)showStart(t0,t1);else shop()}}});
@@ -1307,7 +1319,8 @@ function hud(t){const l=L();c.textBaseline='alphabetic';
   if(flash>0){c.globalAlpha=Math.min(.3,flash);c.fillStyle=flashCol;c.fillRect(0,0,cw,ch);c.globalAlpha=1}
   const pw=Math.min(340,cw-80);rr(10,10,pw,78,16);c.fillStyle='#00000055';c.fill();
   c.fillStyle='#fff';c.textAlign='left';c.font=`700 30px ${F}`;c.fillText(Math.floor(run.dist)+' m',22,44);
-  c.font=`500 15px ${F}`;c.fillText(`Height ${Math.floor(P.pos.y)} m · ${Math.round(P.vel.length()*3.6)} km/h · Coins ${run.coins}`,22,72,pw-24);
+  let tw=0;if(!TRAIN&&!l.school){c.font=`700 15px ${F}`;const tt='\u23f1 '+fmtT(tFly);tw=c.measureText(tt).width+12;c.textAlign='right';c.fillStyle=S.bt[S.lv]&&tFly>S.bt[S.lv]?'#ff9a8a':'#ffd23f';c.fillText(tt,pw-2,72);c.textAlign='left';c.fillStyle='#fff'}
+  c.font=`500 15px ${F}`;c.fillText(`Height ${Math.floor(P.pos.y)} m · ${Math.round(P.vel.length()*3.6)} km/h · Coins ${run.coins}`,22,72,pw-24-tw);
   const bw=Math.min(120,pw-150);if(bw>30){const bx=10+pw-bw-12;rr(bx,24,bw,10,5);c.fillStyle='#ffffff40';c.fill();rr(bx,24,Math.max(10,bw*Math.min(1,run.dist/l.goal)),10,5);c.fillStyle='#ffd23f';c.fill();
     c.font=`500 12px ${F}`;c.fillStyle='#fff';c.fillText('Goal '+l.goal+' m',bx,50)}
   if(!TRAIN){const mx=cw-30,top=150,bot=ch-190,hh=Math.max(60,bot-top),g=l.goal,best=Math.max(S.best[S.lv]||0,run.dist),yy=v=>bot-hh*Math.min(1,v/g);
