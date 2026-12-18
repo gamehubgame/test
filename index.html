@@ -37,7 +37,8 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.1;font-weight:700}
 .lvls{display:flex;gap:12px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;padding:6px 6px 10px;margin:0 -6px;scroll-padding:0 6px}
 .lv{flex:none;scroll-snap-align:start;width:150px;min-height:110px;text-align:left;font:inherit;border:0;border-radius:16px;padding:12px;color:#fff;cursor:pointer;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 0 0 3px transparent;display:flex;flex-direction:column;gap:2px}
 .lv.on{box-shadow:inset 0 0 0 4px #fff,0 0 0 3px var(--acc)}
-.tm{font-size:26px;font-weight:700;margin:8px 0 2px;color:#14213d}.tm small{display:block;font-size:13px;font-weight:600;opacity:.75}.tm.nb{color:#1d6b33}.tm.nb small{opacity:1}
+.tip{display:flex;gap:10px;align-items:center;background:#14213d;color:#fff;border-radius:14px;padding:8px 12px 8px 8px;margin:10px 0;text-align:left}.tip img{width:72px;height:72px;flex:none;background:radial-gradient(#2a3a60,#14213d 70%);border-radius:10px}.tip b{color:#ffd23f;font-size:13px;letter-spacing:.1em;text-transform:uppercase}.tip p{margin:2px 0 0;font-size:14px;line-height:1.35}
+.tm{font-size:26px;font-weight:700;margin:8px 0 2px;color:#14213d}.tm .tml{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;font-weight:600}.tm small{display:block;font-size:13px;font-weight:600;opacity:.75}.tm.nb{color:#1d6b33}.tm.nb small{opacity:1}
 .lv .bt{font-weight:700;color:#ffd23f}
 .lv:disabled{filter:grayscale(1) brightness(.7);cursor:default}
 .lv b{font-size:17px;text-shadow:0 1px 2px #0006}.lv span{font-size:14px;text-shadow:0 1px 2px #0006}
@@ -60,6 +61,7 @@ button:focus-visible{outline:3px solid #14213d;outline-offset:3px}
 .pri{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e5e7eb}.pri.phigh{background:#ffe1b3}.pri.purgent{background:#ffc9c2}.pri.pcritical{background:#d62828;color:#fff}
 .wom{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:8px 0}.wom i,.woc i{display:block;font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
 .wobt{margin:0 0 6px;font-weight:700}.wobt i{display:block;font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6;font-weight:400}
+.won{border-left:4px solid #d62828;background:#fff1ef;border-radius:8px;padding:6px 10px;margin:6px 0}.won i{display:block;font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}.won b{font-size:15px}.won p{margin:3px 0;font-size:14px}.won .ec{font-family:ui-monospace,monospace;font-weight:700;color:#b3261e}.won .ec.ok{color:#1d6b33}.won.pass{border-left-color:#1d6b33;background:#e9f8ee}.won .fu{font-style:italic;opacity:.8}
 .woc{background:#f1f5fb;border-radius:8px;padding:6px 8px;margin-bottom:4px}.woT{margin:8px 0 0}.woT li{font-size:14px}
 .ctl{width:100%;font:inherit;font-size:15px;min-height:44px;margin-top:4px;border:2px solid #dbe3ef;border-radius:12px;background:#f7f9fc;color:#14213d;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.seg button{font:inherit;text-align:left;min-height:56px;padding:8px 10px;border-radius:12px;border:2px solid #dbe3ef;background:#f7f9fc;color:#14213d;cursor:pointer;display:flex;flex-direction:column}.seg button.on{border-color:#1f7ae0;background:#e6f0ff}.seg b{font-size:15px}.seg span{font-size:12px;color:#5b6a85}
@@ -448,9 +450,9 @@ function setScr(i,t){const m=machine.scrM[i];if(m&&m.map!==t){m.map=t;m.needsUpd
 const FAILS={water:'WATER LEAK!',spark:'ELECTRICAL SHORT!',fire:'IT\'S ON FIRE!',screen:'THE SCREEN FELL OFF!',steam:'STEAM BLOWOUT!',beans:'BEAN HOPPER BLEW!'};
 function startCine(force){if(!machine)return;machine.g.updateMatrixWorld(true);cpInit();
   if(!SCR_ERR){SCR_BREW=scrMsg('#0b0c10','Brewing\u2026','Fresh espresso coming up','#ffd23f');SCR_JOY=scrMsg('#0b2a14','Enjoy your coffee!','Serviced by','#7dff9a',1);SCR_BLK=mkTex(8,8,g=>{g.fillStyle='#050506';g.fillRect(0,0,8,8)},1,1)}
-  SCR_ERR=scrMsg('#3a0606','\u26a0 ERROR E-'+(10+Math.floor(Math.random()*89)),'Call One Repair Solutions','#ff5a4a',1);
+  const ecode='E-'+(10+Math.floor(Math.random()*89));SCR_ERR=scrMsg('#3a0606','\u26a0 ERROR '+ecode,'Call One Repair Solutions','#ff5a4a',1);
   let f='coffee';if(force&&force!=='random')f=force;else if(S.lv===LV.length-1&&!TRAIN){}else{const fl=Object.keys(FAILS).filter(x=>x!==CLAST);f=pk(fl);CLAST=f}
-  CINE={t:0,f,from:cam.position.clone(),fromL:P.pos.clone().add(new V3(0,0,-4)),sh:0,sv:new V3(0,2,5),lv:new V3(rnd(-3,3),22,8)};endT=f==='coffee'?8.6:8.2}
+  if(run.res)run.res.fail={f,code:f==='coffee'?'':ecode};CINE={t:0,f,from:cam.position.clone(),fromL:P.pos.clone().add(new V3(0,0,-4)),sh:0,sv:new V3(0,2,5),lv:new V3(rnd(-3,3),22,8)};endT=f==='coffee'?8.6:8.2}
 function cineCam(){const C=CINE;if(!machine)return;const mz=machine.g.position.z+MD/2,vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect);
   const d=Math.max(28/Math.tan(vf),39/Math.tan(hf))+4,e=(1-Math.cos(Math.PI*Math.min(1,C.t/1.9)))/2;
   _cv.copy(C.from).lerp(_cl.set(5,25,mz+d),e);const k=C.sh*.5;cam.position.set(_cv.x+rnd(-k,k),_cv.y+rnd(-k,k),_cv.z);
@@ -1067,11 +1069,15 @@ function endFlight(){mode='done';endT=1.2;
   run.res={d,earn,bonus,got,prev,unlocked,time,prevT,newT}}
 // ---------- menus ----------
 const starStr=i=>{const s=S.stars[i]||0;return[0,1,2].map(b=>`<span style="opacity:${s&1<<b?1:.3}">★</span>`).join('')};
+const FAULTS={water:'Water leak at the brew groups and steam wand lines. Unit flooding the drip tray.',spark:'Electrical short at the main power switch. Screens flickering, unit tripped off.',
+ fire:'Overheated element in the top cabinet. Fire and smoke damage near the bean hopper.',screen:'Right touchscreen came loose from its mount and fell off the unit.',
+ steam:'Steam boiler over-pressure. Blowout from the wands and group heads.',beans:'Bean hopper lid blew off under pressure. Beans everywhere.'};
+function woNotes(f){const ok=f.f==='coffee';return`<div class="won${ok?' pass':''}"><i>Tech notes</i><b>Eversys Enigma</b>${ok?'<p>Unit powered up and tested OK. Pulled two shots, all systems normal.</p><p class="ec ok">No error codes</p>':`<p>Fault: ${FAULTS[f.f]}</p><p class="ec">Error code: ${f.code}</p><p class="fu">Follow-up: return visit needed to finish the repair.</p>`}</div>`}
 function objList(l,r){const lv=LV.indexOf(l),st=S.stars[lv]||0,it=[[`Restore power: flip the ON switch at ${l.goal} m`,r?(r.got[0]?'ON':r.d+' m'):'',r?r.got[0]:st&1],[`Replace ${l.rings} group gaskets: fly through ${l.rings} O-rings`,r?run.rings+'/'+l.rings:'',r?r.got[1]:st&2],[`Pull ${l.coins} parts: grab ${l.coins} coins in one flight`,r?run.coins+'/'+l.coins:'',r?r.got[2]:st&4]],done=it.every(x=>x[2]);
   return`<div class="wo"><div class="woh"><b>WORK ORDER #ORS-${1040+lv}</b><span class="pri p${(l.pri||'Normal').toLowerCase()}">${l.pri||'Normal'}</span></div>
-  <div class="wom"><span><i>Site</i>${l.site||l.n}</span><span><i>Tech</i>You</span><span><i>Status</i>${done?'Complete':r?'In progress':'Open'}</span></div>${S.bt[lv]?`<div class="wobt"><i>Best time to power-up</i>\u23f1 ${fmtT(S.bt[lv])}</div>`:''}
+  <div class="wom"><span><i>Site</i>${l.site||l.n}</span><span><i>Tech</i>You</span><span><i>Status</i>${done?'Complete':r?'In progress':'Open'}</span></div>${S.bt[lv]?`<div class="wobt"><i>Best Time On Site</i>\u23f1 ${fmtT(S.bt[lv])}</div>`:''}
   <div class="woc"><i>Complaint</i>${l.issue||''}</div>
-  <ol class="obj woT">${it.map(([a,b,ok])=>`<li class="${ok?'ok':''}"><span>${ok?'\u2611':'\u2610'} ${a}</span><span>${b}</span></li>`).join('')}</ol></div>`}
+  ${r&&r.fail?woNotes(r.fail):''}<ol class="obj woT">${it.map(([a,b,ok])=>`<li class="${ok?'ok':''}"><span>${ok?'\u2611':'\u2610'} ${a}</span><span>${b}</span></li>`).join('')}</ol></div>`}
 function home(){const pl=ui.querySelector('.lvls'),sl=pl?pl.scrollLeft:null,st=pl?ui.scrollTop:null;homeUI();const nl=ui.querySelector('.lvls');if(!nl)return;if(sl!==null){nl.scrollLeft=sl;ui.scrollTop=st}else{const on=nl.querySelector('.lv.on');if(on)nl.scrollLeft=Math.max(0,on.offsetLeft-nl.offsetLeft-12)}}
 function homeUI(){mode='menu';setLevel();ui.hidden=false;const l=L();
   ui.innerHTML=`<div class="panel"><img src="${LOGO.src}" alt="One Repair Solutions" style="height:30px;display:block;margin:0 0 10px"><h1>Sling Flyer</h1><p class="sub" style="margin:4px 0 0">One Repair Solutions · Café Equipment Warehouse</p>${L().school?'<span class="coins">Start here</span>':`<span class="coins">${S.wal[S.lv]} ${CUR[S.lv]}</span>`}
@@ -1081,11 +1087,11 @@ function homeUI(){mode='menu';setLevel();ui.hidden=false;const l=L();
   <div class="row"><button class="btn" data-act="fly">${L().school?'Start training':'Fly!'}</button>${L().school?'':'<button class="btn alt" data-act="shop">Upgrades</button>'}</div>
    
   <button class="btn alt" data-act="freemenu" style="width:100%;margin-top:12px;background:#14213d;box-shadow:0 5px 0 #000">Free Flight mode</button>
-  ${S.bt.some(x=>x)?'<button class="btn alt" data-act="share" style="width:100%;margin-top:10px">\u23f1 Share my best times</button>':''}
+  ${S.bt.some(x=>x)?'<button class="btn alt" data-act="share" style="width:100%;margin-top:10px">\u23f1 Share my Time On Site</button>':''}
   <button class="ctl" data-act="reset" style="margin-top:14px;color:#b3261e">Reset all progress</button></div>`}
 function timesText(){const rows=LV.map((l,i)=>l.school?null:`${l.n}: ${S.bt[i]?fmtT(S.bt[i]):'not done yet'}`).filter(Boolean);
   const tot=LV.every((l,i)=>l.school||S.bt[i])?LV.reduce((a,l,i)=>a+(l.school?0:S.bt[i]),0):0;
-  return`Sling Flyer \u00b7 One Repair Solutions\nMy best power-up times:\n${rows.join('\n')}${tot?`\nTotal: ${fmtT(tot)}`:''}\nCan you beat me?`}
+  return`Sling Flyer \u00b7 One Repair Solutions\nMy best Time On Site:\n${rows.join('\n')}${tot?`\nTotal: ${fmtT(tot)}`:''}\nCan you beat me?`}
 function shareTimes(){const t=timesText(),show=msg=>{ui.innerHTML=`<div class="panel"><h2>My best times</h2><p class="sub" style="margin:0 0 8px">${msg}</p><textarea readonly style="width:100%;min-height:200px;font:inherit;font-size:14px;padding:10px;border-radius:12px;border:2px solid #d6dbe4">${t}</textarea><div class="row"><button class="btn alt" data-act="home">Home</button></div></div>`;const ta=ui.querySelector('textarea');ta.focus();ta.select()};
   const clip=()=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>show('Copied! Paste it in a text or group chat.'),()=>show('Copy this and send it to your team:')):show('Copy this and send it to your team:');
   if(navigator.share)navigator.share({title:'Sling Flyer best times',text:t}).catch(e=>{if(e&&e.name==='AbortError')return;clip()});else clip()}
@@ -1102,9 +1108,33 @@ function shop(){mode='menu';ui.hidden=false;
   ${UP.map(u=>{const lv=UPG()[u.k],cost=u.cost[lv];return`<div class="up"><div><b>${u.n}</b><p>${u.d}</p><div class="pips">${[...Array(MAXU).keys()].map(i=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div>
   <button class="buy${HT===0&&u.k==='sling'?' pulse':''}" data-act="buy" data-k="${u.k}" ${lv>=MAXU||S.wal[S.lv]<cost||(HT===0&&u.k!=='sling')?'disabled':''}>${lv>=MAXU?'Max':cost}</button></div>`}).join('')}
   <div class="row">${HT===0?'':`<button class="btn" data-act="fly">${HT===1?'Start flying!':'Fly!'}</button><button class="btn alt" data-act="home">Home</button>`}</div></div>`}
+// ---------- tips after a failed run, with a rendered picture of the item ----------
+const TIPS=[['seal','Fly through the red group-head seals for a speed boost. Line up several in a row to fly much farther.'],
+ ['fuelS','Fuel cans glow inside a gold starburst. Grab them to refill your rocket booster. Small cans add 20%.'],
+ ['fuelL','Big fuel cans have a bigger starburst and refill 45% of your booster. They\u2019re worth a detour.'],
+ ['magnet','Grab a Magnet to pull in every nearby coin for 12 seconds.'],
+ ['shield','A Shield lets you smash through equipment for 15 seconds without taking damage.'],
+ ['repair','Repair kits fix 40% of your plane\u2019s damage. Grab one after a hit.'],
+ ['double','2X Coins doubles every coin you pick up for 15 seconds.'],
+ ['coin','Spend coins on upgrades. Raise all four evenly to unlock a faster aircraft.']];
+const ENVTIP={van:['coin','Watch for the yellow warnings in the van. Sharp turns push you sideways and slide loose cargo into your path.'],mach:['coin','Time the solenoid valves. Wait for the piston to move, then fly through the gap.'],fwy:['coin','Fly close behind trucks heading your way to draft for extra speed, and bounce off their roofs.']};
+let THUMBS=null;
+function makeThumbs(){if(THUMBS)return THUMBS;THUMBS={};try{const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setPixelRatio(1);tr.setSize(160,160);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,.9));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,5,6);sc.add(dl);
+  const cm=new THREE.PerspectiveCamera(32,1,.1,100);
+  for(const[k]of TIPS){let g;if(k==='seal'){g=new THREE.Group();g.add(sealMesh());g.rotation.y=.5;g.rotation.x=-.25}
+    else if(k==='coin'){g=new THREE.Group();const cm2=new THREE.MeshStandardMaterial({color:0xffc928,emissive:0x8a5f00,metalness:.35,roughness:.35});const c=part(G.coin,cm2,1,1,1,0,0,0);c.rotation.x=Math.PI/2;c.rotation.z=.5;g.add(c);for(let i=0;i<3;i++){const c2=part(G.coin,cm2,.7,.7,.7,1.6+i*.3,-1.2+i*.2,-1-i*.6);c2.rotation.x=1.2;g.add(c2)}}
+    else{const o={t:'pu',k,x:0,y:0,z:0};addObj(o);scene.remove(o.m);objs.splice(objs.indexOf(o),1);g=o.m;g.position.set(0,0,0);}
+    sc.add(g);const bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new V3()),ct=bb.getCenter(new V3()),r=Math.max(sz.x,sz.y)*.62+.2;
+    cm.position.set(ct.x,ct.y,ct.z+r/Math.tan(16*Math.PI/180));cm.lookAt(ct);g.traverse(m=>{if(m.userData&&m.userData.sp)m.quaternion.copy(cm.quaternion)});
+    tr.setClearColor(0x000000,0);tr.render(sc,cm);THUMBS[k]=tr.domElement.toDataURL();sc.remove(g)}
+  tr.dispose();tr.forceContextLoss&&tr.forceContextLoss()}catch(e){}return THUMBS}
+function tipCard(){const e=ENV();let t;if(run.wrecked&&Math.random()<.4)t=['shield','You were wrecked. Equipment hits cost about half your plane. Dodge, grab a Shield, or pick up Repair kits.'];
+  else if(ENVTIP[e]&&Math.random()<.3)t=ENVTIP[e];else{S.tip=((S.tip||0)+1)%TIPS.length;t=TIPS[S.tip]}
+  const im=makeThumbs()[t[0]];return`<div class="tip">${im?`<img src="${im}" alt="">`:''}<div><b>Tip</b><p>${t[1]}</p></div></div>`}
 function results(){const r=run.res,l=L();ui.hidden=false;
   ui.innerHTML=`<div class="panel"><p class="sub" style="margin:0">${l.n}</p><div class="big">${r.d} m</div>
-  ${run.wrecked?'<p style="margin:4px 0 0;color:#d62828"><b>Your plane was wrecked!</b> Dodge the equipment or grab a repair.</p>':''}<p class="sub" style="margin:4px 0 0">${r.d>r.prev?'New best!':'Best: '+r.prev+' m'}</p>${r.time?`<div class="tm${r.newT?' nb':''}">\u23f1 ${fmtT(r.time)}<small>${r.newT?(r.prevT?`NEW BEST TIME! ${(r.prevT-r.time).toFixed(1)} s faster`:'FIRST TIME ON THE BOARD!'):`Best time ${fmtT(r.prevT)} \u00b7 ${(r.time-r.prevT).toFixed(1)} s behind`}</small></div>`:''}${objList(l,r)}
+  ${run.wrecked?'<p style="margin:4px 0 0;color:#d62828"><b>Your plane was wrecked!</b> Dodge the equipment or grab a repair.</p>':''}<p class="sub" style="margin:4px 0 0">${r.d>r.prev?'New best!':'Best: '+r.prev+' m'}</p>${r.got[0]||TRAIN?'':tipCard()}${r.time?`<div class="tm${r.newT?' nb':''}"><span class="tml">Time On Site</span>\u23f1 ${fmtT(r.time)}<small>${r.newT?(r.prevT?`NEW BEST TIME ON SITE! ${(r.prevT-r.time).toFixed(1)} s faster`:'FIRST TIME ON THE BOARD!'):`Best Time On Site ${fmtT(r.prevT)} \u00b7 ${(r.time-r.prevT).toFixed(1)} s behind`}</small></div>`:''}${objList(l,r)}
   <p style="margin:0">Earned <b>${r.earn}</b> ${CUR[S.lv]}${r.bonus?` + <b>${r.bonus}</b> objective bonus`:''}. You have <b>${S.wal[S.lv]}</b> ${CUR[S.lv]} to spend in ${l.n}.</p>
   ${r.unlocked?`<p style="margin:8px 0 0;color:#1d6b33"><b>${LV[S.lv+1].n} unlocked!</b> It has its own currency, ${CUR[S.lv+1]}, starting at 0, and its own upgrades. Your ${CUR[S.lv]} stay here in ${l.n}.</p>`:''}
   <div class="row">${r.unlocked?`<button class="btn" data-act="next">Next level</button>`:''}<button class="btn ${r.unlocked?'alt':''}" data-act="fly">Fly again</button><button class="btn alt" data-act="shop">Upgrades</button></div>
@@ -1353,9 +1383,6 @@ function hud(t){const l=L();c.textBaseline='alphabetic';
   {let px=10;c.font=`700 14px ${F}`;c.textAlign='left';for(const k of['magnet','shield','double'])if(P.pw[k]>0){const tx=PU[k][1]+' '+Math.ceil(P.pw[k])+'s',w=c.measureText(tx).width+20;rr(px,120,w,28,14);c.fillStyle=PU[k][0];c.fill();c.fillStyle='#14213d';c.fillText(tx,px+10,139);px+=w+6}}
   if(P.pos.y>CEIL-6&&mode==='fly'){c.font=`700 20px ${F}`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='#000a';c.strokeText('Air is too thin up here! Fly lower',cw/2,148);c.fillStyle='#ffd23f';c.fillText('Air is too thin up here! Fly lower',cw/2,148)}
   if(mode==='fly'&&P.fuel>0&&!S.boosted&&!TUT&&tFly>1.5){const h2=home0();c.font=`700 15px ${F}`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='#000a';c.fillStyle='#ffd23f';const bt='Push LEFT stick UP to boost';c.strokeText(bt,h2.L.x+20,h2.L.y-SR-34);c.fillText(bt,h2.L.x+20,h2.L.y-SR-34)}
-  if(mode==='fly'&&tFly<5&&!ptr.size&&!TUT){c.globalAlpha=Math.min(1,5-tFly);c.fillStyle='#fff';c.font=`700 ${cw<500?15:18}px ${F}`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='#0008';
-    const m1=S.arc?'Right stick: up to climb, down to dive, sideways to roll':'Right stick: pull down to climb, push up to dive, sideways to roll',m2='Left stick: rudder (yaw)'+(UPG().rocket?', push up to boost':'');
-    c.strokeText(m1,cw/2,ch*.3,cw-24);c.fillText(m1,cw/2,ch*.3,cw-24);c.strokeText(m2,cw/2,ch*.3+26,cw-24);c.fillText(m2,cw/2,ch*.3+26,cw-24);c.globalAlpha=1}
   c.textAlign='center';let my=ch*.4;for(const m of msgs){c.globalAlpha=Math.min(1,m.l*2);c.font=`700 30px ${F}`;c.lineWidth=6;c.strokeStyle='#000a';c.strokeText(m.t,cw/2,my,cw-24);c.fillStyle=m.col;c.fillText(m.t,cw/2,my,cw-24);my-=36}c.globalAlpha=1}
 
 // ---------- loop ----------
