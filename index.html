@@ -734,10 +734,10 @@ function respawn(){const f=new V3(0,0,-1).applyQuaternion(P.q);f.y=0;if(f.length
   P.pos.y=safeH(P.pos.x,P.pos.z,f.x,f.z)+FP.alt-70;P.q.copy(levelQ(0));P.vel.copy(f).multiplyScalar(FP.v0);P.crash=0;P.thr=FP.thr?Math.max(P.thr,.5):0;plane.g.visible=true;say('Back in the air!','#a8ffff')}
 // ---------- free-flight aircraft + wind ----------
 const FPL={
- prop:{n:'Prop plane',d:'Easy all-rounder',rate:1,roll:1,aref:22,vmaxL:40,drag:.105,thr:9,lift:.8,vref:26,cap:1.02,v0:42,alt:70},
- jet:{n:'Fast jet',d:'Blistering speed, wide turns',rate:1.1,roll:1.6,aref:45,vmaxL:120,drag:.075,thr:24,lift:.62,vref:55,cap:1.03,v0:110,alt:140},
- glider:{n:'Glider',d:'No engine: ride the wind up slopes',rate:.8,roll:.8,aref:16,vmaxL:30,drag:.03,thr:0,lift:.92,vref:17,cap:1,v0:30,alt:230}};
-const WINDS=[['Calm',0,1],['Breezy',4,9],['Stormy',10,18]];
+ prop:{n:'Prop plane',d:'Easy all-rounder',ws:1,rate:1,roll:1,aref:22,vmaxL:40,drag:.105,thr:9,lift:.8,vref:26,cap:1.02,v0:42,alt:70},
+ jet:{n:'Fast jet',d:'Blistering speed, wide turns',ws:.45,rate:1.1,roll:1.6,aref:45,vmaxL:120,drag:.075,thr:24,lift:.62,vref:55,cap:1.03,v0:110,alt:140},
+ glider:{n:'Glider',d:'No engine: ride the wind up slopes',ws:1.35,rate:.8,roll:.8,aref:16,vmaxL:30,drag:.03,thr:0,lift:.92,vref:17,cap:1,v0:30,alt:230}};
+const WINDS=[['Calm',0,1],['Breezy',5,11],['Stormy',11,20]];
 let FP=FPL.prop,WIND={a:0,s:0,v:new V3()};
 const FCOL={prop:'#ff7a29',jet:'#8d99ae',glider:'#f4f6fb'};
 function buildJet(){const g=new THREE.Group(),bd=mat('#8d99ae'),dk=mat('#2b2d42'),wh=mat('#edf2f4');
@@ -762,10 +762,14 @@ function buildGlider(){const g=new THREE.Group(),wh=mat('#f4f6fb'),ac=mat('#e639
   const prop=new THREE.Object3D();g.add(prop);
   const sh=part(G.sph,new THREE.MeshBasicMaterial({color:0x3bd1ff,transparent:true,opacity:.22,depthWrite:false}),5.5,4,6.5,0,0,0);sh.visible=false;g.add(sh);
   g.scale.setScalar(.35);scene.add(g);return{g,aL,aR,el,rd,prop,flame:null,sh}}
-function windVec(t){const w=WIND.s*(1+.22*Math.sin(t*.31)+.12*Math.sin(t*1.7+1)),ga=WIND.a+.12*Math.sin(t*.13);
-  WIND.v.set(Math.sin(ga)*w,0,-Math.cos(ga)*w);
-  if(P&&WIND.s>0){const x=P.pos.x,z=P.pos.z,gx=(terrH(x+6,z)-terrH(x-6,z))/12,gz=(terrH(x,z+6)-terrH(x,z-6))/12,agl=P.pos.y-terrH(x,z);
-    WIND.v.y=clamp((WIND.v.x*gx+WIND.v.z*gz)*1.1,-6,9)*Math.exp(-Math.max(0,agl)/140)}
+function windVec(t){const S0=WIND.s;
+  if(S0>0&&t>(WIND.next||0)){WIND.gs=rnd(.45,1)*(S0>10?1.2:1);WIND.gt=t;WIND.gd=rnd(1,2.4);WIND.ga2=rnd(-.7,.7);WIND.next=t+rnd(2.5,7)}
+  const gp=t-(WIND.gt||-99),gust=gp>0&&gp<(WIND.gd||0)?WIND.gs*Math.sin(Math.PI*gp/WIND.gd):0;WIND.gust=gust;
+  const w=S0*(1+.25*Math.sin(t*.31)+.15*Math.sin(t*1.7+1)+gust),ga=WIND.a+.15*Math.sin(t*.13)+gust*(WIND.ga2||0);
+  const tb=S0*.22;WIND.v.set(Math.sin(ga)*w+tb*(Math.sin(t*1.9+1)+.6*Math.sin(t*3.7+2)+.4*Math.sin(t*6.1)),0,-Math.cos(ga)*w+tb*(Math.sin(t*2.3+4)+.6*Math.sin(t*4.1)+.4*Math.sin(t*5.7+1)));
+  if(P&&S0>0){const x=P.pos.x,z=P.pos.z,gx=(terrH(x+6,z)-terrH(x-6,z))/12,gz=(terrH(x,z+6)-terrH(x,z-6))/12,agl=Math.max(0,P.pos.y-Math.max(terrH(x,z),FREE&&FREE.water!==undefined?FREE.water:-1e9));
+    const shear=clamp(.45+agl/60,.45,1);WIND.v.x*=shear;WIND.v.z*=shear;
+    WIND.v.y=clamp((WIND.v.x*gx+WIND.v.z*gz)*1.7,-8,12)*Math.exp(-agl/160)+S0*.12*(Math.sin(t*2.7+3)+.5*Math.sin(t*5.3))}
   return WIND.v}
 const DIRS=['N','NE','E','SE','S','SW','W','NW'],dirName=d=>DIRS[Math.round((((d%360)+360)%360)/45)%8];
 function compass(hd){const x=cw-62,y=112,Rr=42;c.save();c.fillStyle='#00000066';c.beginPath();c.arc(x,y,Rr,0,6.28);c.fill();c.strokeStyle='#ffffffaa';c.lineWidth=2;c.stroke();
@@ -778,6 +782,7 @@ function compass(hd){const x=cw-62,y=112,Rr=42;c.save();c.fillStyle='#00000066';
     c.beginPath();c.moveTo(tx,ty);c.lineTo(tx-Math.sin(a-.45)*11,ty+Math.cos(a-.45)*11);c.lineTo(tx-Math.sin(a+.45)*11,ty+Math.cos(a+.45)*11);c.fill();
     c.textBaseline='alphabetic';c.font=`700 12px ${F}`;c.fillStyle='#fff';c.lineWidth=4;c.strokeStyle='#000a';const t1=`Wind ${Math.round(ws*3.6)} km/h from ${dirName(wa+180)}`;c.textAlign='right';c.strokeText(t1,cw-10,y+Rr+18);c.fillText(t1,cw-10,y+Rr+18);c.textAlign='center'}
   else{c.textBaseline='alphabetic';c.font=`700 12px ${F}`;c.fillStyle='#fff';c.fillText('Calm',x,y+Rr+18)}
+  if((WIND.gust||0)>.35&&WIND.s>3){c.fillStyle='#ffd23f';c.font=`700 13px ${F}`;c.fillText('GUST!',x,y-Rr-8)}
   if(WIND.v.y>1.2){c.fillStyle='#7dff9a';c.font=`700 12px ${F}`;c.fillText('Updraft ▲',x,y+Rr+34)}else if(WIND.v.y<-1.2){c.fillStyle='#ffb0a0';c.font=`700 12px ${F}`;c.fillText('Downdraft ▼',x,y+Rr+34)}
   c.restore()}
 
@@ -788,6 +793,7 @@ function stepFree(dt){const c=P.ctl;tFly+=dt;
   let v=P.vel.length();_f.set(0,0,-1).applyQuaternion(P.q);_u.set(0,1,0).applyQuaternion(P.q);_r.set(1,0,0).applyQuaternion(P.q);
   const auth=clamp(v/FP.aref,.45,1.1);
   rotL(AX,c.e*1.25*FP.rate*auth*dt);rotL(AZ,-c.a*2.05*FP.roll*auth*dt);rotL(AY,-c.r*.65*FP.rate*auth*dt);rotW(AY,_r.y*1*auth*dt);
+  {const bf=WIND.s*FP.ws*(1+1.5*(WIND.gust||0)),t=tFly;if(bf>0){rotL(AZ,(Math.sin(t*2.3)+.8*Math.sin(t*5.1+1)+.5*Math.sin(t*8.7+2))*.032*bf*dt);rotL(AX,(Math.sin(t*1.7+3)+.7*Math.sin(t*4.3))*.02*bf*dt);rotL(AY,(Math.sin(t*1.3+2)+.6*Math.sin(t*3.9))*.016*bf*dt)}}
   if(Math.abs(a)<.05&&_u.y>0)rotL(AZ,-_r.y*1.1*dt);
   if(Math.abs(e)<.05&&v>3){_v.copy(P.vel).normalize();_q2.setFromUnitVectors(_f,_v);P.q.premultiply(_id.clone().slerp(_q2,Math.min(1,1.3*dt)))}
   P.q.normalize();_f.set(0,0,-1).applyQuaternion(P.q);_u.set(0,1,0).applyQuaternion(P.q);
@@ -796,7 +802,7 @@ function stepFree(dt){const c=P.ctl;tFly+=dt;
   P.vel.addScaledVector(_f,P.thr*FP.thr*dt);P.boost=FP===FPL.jet&&P.thr>.72;
   const glide=Math.min(FP.cap,FP.lift*Math.min(1.2,Math.pow(v/FP.vref,1.3)))*Math.max(0,_u.y);P.vel.y-=15*(1-glide)*dt;
   if(P.pos.y>1500)P.vel.y-=(P.pos.y-1500)*.5*dt;
-  P.vel.add(Wv);P.pos.addScaledVector(P.vel,dt);run.dist+=v*dt;run.alt=Math.max(run.alt,P.pos.y);
+  P.vel.add(Wv);if(FP.ws>1)P.vel.addScaledVector(Wv,(FP.ws-1)*dt*.6);P.pos.addScaledVector(P.vel,dt);run.dist+=v*dt;run.alt=Math.max(run.alt,P.pos.y);
   const gh=terrH(P.pos.x,P.pos.z),fl=Math.max(gh,FREE.water??-1e9);
   if(P.pos.y<fl+.4){P.pos.y=fl+.4;const w=FREE.water!==undefined&&FREE.water>gh;burst(P.pos,w?'#bfe9ff':'#8a6a48',30,14);shake=1.5;P.crash=1.8;P.vel.set(0,0,0);plane.g.visible=false;say(w?'Splashdown! Respawning…':'Crashed! Respawning…','#ffb0a0')}
   updChunks(false);
