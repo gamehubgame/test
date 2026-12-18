@@ -658,7 +658,7 @@ function shop(){mode='menu';ui.hidden=false;
   ui.innerHTML=`<div class="panel"><h2>Hangar · ${L().n}</h2><p class="sub" style="margin:0">Each level has its own currency and upgrades.</p>${tour}<span class="coins">${S.wal[S.lv]} ${CUR[S.lv]}</span>
   ${UP.map(u=>{const lv=UPG()[u.k],cost=u.cost[lv];return`<div class="up"><div><b>${u.n}</b><p>${u.d}</p><div class="pips">${[...Array(MAXU).keys()].map(i=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div>
   <button class="buy${HT===0&&u.k==='sling'?' pulse':''}" data-act="buy" data-k="${u.k}" ${lv>=MAXU||S.wal[S.lv]<cost||(HT===0&&u.k!=='sling')?'disabled':''}>${lv>=MAXU?'Max':cost}</button></div>`}).join('')}
-  <div class="row">${HT===0?'':`<button class="btn" data-act="fly">${HT===1?'Start flying!':'Fly!'}</button><button class="btn alt" data-act="home">Levels</button>`}</div></div>`}
+  <div class="row">${HT===0?'':`<button class="btn" data-act="fly">${HT===1?'Start flying!':'Fly!'}</button><button class="btn alt" data-act="home">Home</button>`}</div></div>`}
 function results(){const r=run.res,l=L();ui.hidden=false;
   ui.innerHTML=`<div class="panel"><p class="sub" style="margin:0">${l.n}</p><div class="big">${r.d} m</div>
   ${run.wrecked?'<p style="margin:4px 0 0;color:#d62828"><b>Your plane was wrecked!</b> Dodge the equipment or grab a repair.</p>':''}<p class="sub" style="margin:4px 0 0">${r.d>r.prev?'New best!':'Best: '+r.prev+' m'}</p>${objList(l,r)}
@@ -669,6 +669,7 @@ function results(){const r=run.res,l=L();ui.hidden=false;
 ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='lv'){S.lv=+b.dataset.i;save();home()}else if(a==='fly'){HT=null;if(L().school)startTraining();else newFlight()}else if(a==='shop')shop();else if(a==='home'){HT=null;home()}else if(a==='resume')closeOptions();else if(a==='restart'){PAUSED=false;const t=TRAIN;if(t)startTraining();else newFlight()}else if(a==='quit')quitToMenu();
   else if(a==='reset'){if(b.dataset.c){S={fp:S.fp,fw:S.fw,arc:S.arc,v2:1,v3:1,wal:[0,0,0,0,0,0,0],ups:[],lv:0,unl:1,best:[],stars:[]};for(let i=0;i<LV.length;i++)S.ups[i]=U0();save();home()}else{b.dataset.c=1;b.innerHTML='<b>Tap again to erase everything</b>: levels, currency, upgrades and bests'}}
+  else if(a==='ctl2'){S.arc=!S.arc;save();openOptions()}else if(a==='freemenu')freeMenu();else if(a==='tut')startTraining();else if(a==='fplane'){S.fp=b.dataset.k;save();freeMenu()}else if(a==='fwind'){S.fw=+b.dataset.k;save();freeMenu()}else if(a==='free')startFree(+b.dataset.i);else if(a==='ctl'){S.arc=!S.arc;save();home()}
   else if(a==='next'){S.lv++;save();newFlight()}
   else if(a==='buy'){const u=UP.find(x=>x.k===b.dataset.k),cost=u.cost[UPG()[u.k]];if(S.wal[S.lv]>=cost&&UPG()[u.k]<MAXU){S.wal[S.lv]-=cost;UPG()[u.k]++;save();if(HT===0)HT=1;shop()}}});
 
