@@ -19,6 +19,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,system
 #stage{position:relative;width:100%;height:100%;touch-action:none;overflow:hidden;background:#8fd0ff}
 canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 #hud{pointer-events:none}
+#mute{position:absolute;top:58px;right:12px;z-index:20;width:46px;height:36px;border:0;border-radius:12px;background:#ffffffdd;color:#14213d;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#mute svg{width:22px;height:22px}
+.mopt{background:#f4f6fb;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}.mrow{display:flex;align-items:center;gap:10px;font-weight:600}.mrow span{min-width:70px}.mrow input{flex:1;accent-color:#1f7ae0}.mrow b{min-width:44px;text-align:right}
+.mtog{margin-left:auto;border:0;border-radius:999px;padding:6px 16px;font:inherit;font-weight:700;background:#2bb673;color:#fff;cursor:pointer}.mtog.off{background:#b3261e}
+.np{display:flex;align-items:center;gap:10px;background:#14213d;color:#fff;border-radius:12px;padding:8px 10px;margin:10px 0 0}.np b{color:#ffd23f;font-size:14px}.np small{display:block;opacity:.75;font-size:12px}.np button{margin-left:auto;border:0;border-radius:999px;background:#ffd23f;color:#14213d;padding:7px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 #ui{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,30,60,.45)}
 #ui[hidden]{display:none}
 #ui .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ui .seg2 button{margin:0}
@@ -76,6 +81,8 @@ button:focus-visible{outline:3px solid #14213d;outline-offset:3px}
   <canvas id="gl"></canvas>
   <canvas id="hud"></canvas>
   <div id="ui"></div>
+  <audio id="bgm" src="song.mp3" loop preload="auto"></audio>
+  <button id="mute" aria-label="Mute music"></button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -108,6 +115,7 @@ function load(d){let j=d&&(d.up||d.ups)?d:null;if(!j)try{j=JSON.parse(localStora
   if(!S.v2){for(const u of S.ups)if(u)for(const k in u)u[k]*=2;S.v2=1}
   if(!S.v3){S.wal=[0,...(S.wal||[])];S.ups=[U0(),...(S.ups||[])];S.best=[0,...(S.best||[])];S.stars=[S.tutDone?7:0,...(S.stars||[])];S.lv=(S.lv||0)+1;S.unl=S.tutDone?(S.unl||1)+1:1;if(!S.tutDone)S.lv=0;S.v3=1}
   if(!S.v4){for(const k of['wal','best','stars','bt'])if(Array.isArray(S[k])&&S[k].length>4)S[k].splice(4,0,0);if(Array.isArray(S.ups)&&S.ups.length>4)S.ups.splice(4,0,U0());if((S.unl||1)>4)S.unl++;if((S.lv||0)>=4)S.lv++;S.v4=1}
+  if(!S.v40){S.vol=40;S.v40=1}
   if(!Array.isArray(S.bt))S.bt=[];for(let i=0;i<LV.length;i++){if(typeof S.wal[i]!=='number')S.wal[i]=0;if(!S.ups[i])S.ups[i]=U0()}}
 const fmtT=t=>{const m=Math.floor(t/60),x=t-m*60;return m+':'+(x<10?'0':'')+x.toFixed(1)};
 const UPG=()=>S.ups[S.lv]||(S.ups[S.lv]=U0()),MAXU=10,UV=()=>{if(FREE)return{sling:0,wing:3,aero:3,rocket:0};const q=UPG();return{sling:q.sling/2,wing:q.wing/2,aero:q.aero/2,rocket:q.rocket/2}};
@@ -363,7 +371,7 @@ function buildRunway(){const g=new THREE.Group(),W=7.2,mid=ANCH.clone().addScale
   const foot=ANCH.clone().addScaledVector(RD,-RLEN);for(let k=1;k<=4;k++)for(let i=-2;i<=2;i++)g.add(part(G.box,wl,.5,.12,.25,i*1.3,.1,foot.z+k*3));
   g.add(part(G.box,new THREE.MeshStandardMaterial({color:0x3a3d43,roughness:.95}),W+2,.04,18,0,.02,foot.z+8));
   g.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(g);deco.push({x:0,m:g})}
-function newFlight(train){CINE=null;cpClear();VAN={t:rnd(5,8),kind:null};if(TESTEND){S.lv=TESTEND.lv;TESTEND=null}TRAIN=!!train;if(FREE){FREE=null;freeHide()}clearWorld();setLevel();
+function newFlight(train){if(LSRC){loopStop();mcur=''}CINE=null;cpClear();VAN={t:rnd(5,8),kind:null};if(TESTEND){S.lv=TESTEND.lv;TESTEND=null}TRAIN=!!train;if(FREE){FREE=null;freeHide()}clearWorld();setLevel();
   P={pos:ANCH.clone(),vel:new V3(),q:new Qt(),fuel:fuelMax(),bounce:0,boost:false,splash:0,ctl:{e:0,a:0,r:0},pw:{magnet:0,shield:0,double:0},hp:100,dead:0,fuelCap:0,x:0,y:70,z:0,pitch:.25,yaw:0};
   segment(-SEG);{const bw=new THREE.Mesh(G.plane,envM.wall);bw.scale.set(WALL*2,CEILH,1);bw.position.set(0,CEILH/2,SEG*.6);bw.rotation.y=Math.PI;scene.add(bw);deco.push({x:0,m:bw,keep:1})}
   setAim(0);nextX=520;nextD=0;nextBig=650;nextCar=350;nextPU=rnd(2500,4000);run={dist:0,alt:0,coins:0,rings:0,wrecked:0,on:0};mode='aim';aimD=null;tFly=0;msgs=[];flash=0;ui.hidden=true;
@@ -1286,9 +1294,37 @@ function objList(l,r){const lv=LV.indexOf(l),st=S.stars[lv]||0,it=[[`Restore pow
   <div class="wom"><span><i>Site</i>${l.site||l.n}</span><span><i>Tech</i>You</span><span><i>Status</i>${done?'Complete':r?'In progress':'Open'}</span></div>${S.bt[lv]?`<div class="wobt"><i>Best Time On Site</i>\u23f1 ${fmtT(S.bt[lv])}</div>`:''}
   <div class="woc"><i>Complaint</i>${l.issue||''}</div>
   ${r&&r.fail?woNotes(r.fail):''}<ol class="obj woT">${it.map(([a,b,ok])=>`<li class="${ok?'ok':''}"><span>${ok?'\u2611':'\u2610'} ${a}</span><span>${b}</span></li>`).join('')}</ol></div>`}
+// ---------- music: "Dammit I Crashed It" ----------
+const BGM=document.getElementById('bgm'),MUTEB=document.getElementById('mute');let musicOn=false;
+const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+      ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const LOOP_DUR=109.426;let LA=null,LBUF=false,LSRC=null,mcur='',primed=false;const AC=null;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function inFlight(){return mode==='fly'||mode==='done'}
+function musicVol(){const v=Math.max(0,Math.min(1,(S.vol??40)/100));BGM.volume=v;if(LA)LA.volume=v*.9}
+function loadLoop(){if(LA)return;LA=new Audio('song_loop.mp3');LA.loop=true;LA.preload='auto';LA.setAttribute('playsinline','');LBUF=true;musicVol()}
+function primeAudio(){if(primed)return;primed=true;loadLoop();for(const a of[LA,BGM]){try{const v=a.volume;a.volume=0;const p=a.play();a.pause();a.volume=v;if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+function loopStart(){if(!LA)return;LSRC=1;try{LA.currentTime=0}catch(e){}LA.muted=false;const p=LA.play();if(p&&p.catch)p.catch(()=>{LSRC=null;mcur=''})}
+function loopStop(){if(LA&&LSRC!==null){LA.pause()}LSRC=null}
+let PREV=false;
+function musicTick(){if(!musicOn||S.mute){loopStop();BGM.pause();mcur='';return}const want=inFlight()?'loop':(PREV?'full':'none');if(want===mcur)return;mcur=want;
+  if(want==='loop'){BGM.pause();loopStart()}else if(want==='full'){loopStop();BGM.muted=false;BGM.play().catch(()=>{PREV=false;npSync()})}else{loopStop();BGM.pause()}npSync()}
+function musicPlay(){if(S.mute)return;primeAudio();musicVol();mcur='';musicOn=true;musicTick();npSync()}
+function musicStop(){BGM.pause();loopStop();mcur='';musicOn=false;npSync()}
+function setMute(m){S.mute=m?1:0;save();if(m)musicStop();else musicPlay();npSync()}
+function npSync(){MUTEB.innerHTML=S.mute?ICON_OFF:ICON_ON;MUTEB.setAttribute('aria-label',S.mute?'Turn music on':'Mute music');MUTEB.style.color=S.mute?'#b3261e':'#14213d';
+  const tg=ui.querySelector('[data-act=mtog]');if(tg){tg.textContent=S.mute?'Muted':'On';tg.classList.toggle('off',!!S.mute)}const b=document.getElementById('npb');if(b)b.textContent=PREV&&musicOn&&!S.mute?'\u275a\u275a Stop':'\u25b6 Play'}
+function npRow(){return`<div class="np"><span style="font-size:22px">\u266a</span><div><b>Dammit I Crashed It</b><small>Sling Flyer theme</small></div><button id="npb" data-act="music">${PREV&&musicOn&&!S.mute?'\u275a\u275a Stop':'\u25b6 Play'}</button></div>`}
+MUTEB.addEventListener('click',e=>{e.stopPropagation();setMute(!S.mute)});
+MUTEB.addEventListener('pointerdown',e=>e.stopPropagation());
+const firstGesture=e=>{if(e.target===MUTEB||(e.target&&(e.target.id==='npb'||e.target.closest&&e.target.closest('#mute'))))return;primeAudio();if(!musicOn&&!S.mute)musicPlay()};
+for(const ev of['pointerup','touchend','click','mousedown'])addEventListener(ev,firstGesture,true);
+addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(!(e.target&&e.target.tagName==='TEXTAREA'))setMute(!S.mute)}else if(!musicOn&&!S.mute)musicPlay()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){BGM.pause();if(LA)LA.pause()}else if(musicOn&&!S.mute){if(mcur==='full')BGM.play().catch(()=>{});else if(mcur==='loop'&&LA)LA.play().catch(()=>{})}});
+setInterval(musicTick,150);npSync();
 function home(){const pl=ui.querySelector('.lvls'),sl=pl?pl.scrollLeft:null,st=pl?ui.scrollTop:null;homeUI();const nl=ui.querySelector('.lvls');if(!nl)return;if(sl!==null){nl.scrollLeft=sl;ui.scrollTop=st}else{const on=nl.querySelector('.lv.on');if(on)nl.scrollLeft=Math.max(0,on.offsetLeft-nl.offsetLeft-12)}}
 function homeUI(){mode='menu';setLevel();ui.hidden=false;const l=L();
-  ui.innerHTML=`<div class="panel"><img src="${LOGO.src}" alt="One Repair Solutions" style="height:30px;display:block;margin:0 0 10px"><h1>Sling Flyer</h1><p class="sub" style="margin:4px 0 0">One Repair Solutions · Café Equipment Warehouse</p>${L().school?'<span class="coins">Start here</span>':`<span class="coins">${S.wal[S.lv]} ${CUR[S.lv]}</span>`}
+  ui.innerHTML=`<div class="panel"><img src="${LOGO.src}" alt="One Repair Solutions" style="height:30px;display:block;margin:0 0 10px"><h1>Sling Flyer</h1><p class="sub" style="margin:4px 0 0">One Repair Solutions · Café Equipment Warehouse</p>${npRow()}${L().school?'<span class="coins">Start here</span>':`<span class="coins">${S.wal[S.lv]} ${CUR[S.lv]}</span>`}
   <div class="lvls">${LV.map((v,i)=>`<button class="lv ${i===S.lv?'on':''}" data-act="lv" data-i="${i}" ${i>=S.unl?'disabled':''} style="--a:${v.sky[0]};--b:${v.hill}"><b>${i+1}. ${v.n}</b><span>${v.school?'Learn to fly':'Goal '+v.goal+' m'}</span><span>${v.school?((S.stars[0]||0)?'Completed':'Required first'):'Best '+(S.best[i]||0)+' m · '+S.wal[i]+' '+CUR[i]}</span>${S.bt[i]?`<span class="bt">\u23f1 ${fmtT(S.bt[i])}</span>`:''}<span class="st">${i>=S.unl?'Locked':starStr(i)}</span></button>`).join('')}</div>
   <p class="sub" style="margin:10px 0 0">${l.n} ${l.school?'· complete it to unlock ORS Warehouse':''}</p>${l.school?`<ul class="obj">${['Learn ailerons, elevator and rudder','Fly through red O-rings and grab coins','Fire the rocket booster and refuel','Tour the Hangar and buy your first upgrade'].map(t=>`<li class="${(S.stars[0]||0)?'ok':''}"><span>${(S.stars[0]||0)?'✓ ':''}${t}</span></li>`).join('')}</ul>`:objList(l)}
   <button class="ctl" data-act="ctl">Pitch controls: <b>${S.arc?'Simple (up = climb)':'Pilot (pull down = climb)'}</b></button>
@@ -1296,7 +1332,7 @@ function homeUI(){mode='menu';setLevel();ui.hidden=false;const l=L();
    
   <button class="btn alt" data-act="freemenu" style="width:100%;margin-top:12px;background:#14213d;box-shadow:0 5px 0 #000">Free Flight mode</button>
   ${S.bt.some(x=>x)?'<button class="btn alt" data-act="share" style="width:100%;margin-top:10px">\u23f1 Share my Time On Site</button>':''}
-  <button class="ctl" data-act="reset" style="margin-top:14px;color:#b3261e">Reset all progress</button></div>`}
+  <button class="ctl" data-act="reset" style="margin-top:14px;color:#b3261e">Reset all progress</button><button class="ctl" data-act="hopts" style="display:block;width:auto;min-height:34px;margin:8px auto 0;font-size:13px;padding:4px 14px">\u2699 Options</button></div>`}
 function timesText(){const rows=LV.map((l,i)=>l.school?null:`${l.n}: ${S.bt[i]?fmtT(S.bt[i]):'not done yet'}`).filter(Boolean);
   const tot=LV.every((l,i)=>l.school||S.bt[i])?LV.reduce((a,l,i)=>a+(l.school?0:S.bt[i]),0):0;
   return`Sling Flyer \u00b7 One Repair Solutions\nMy best Time On Site:\n${rows.join('\n')}${tot?`\nTotal: ${fmtT(tot)}`:''}\nCan you beat me?`}
@@ -1348,7 +1384,7 @@ function results(){const r=run.res,l=L();ui.hidden=false;
   <div class="row">${r.unlocked?`<button class="btn" data-act="next">Next level</button>`:''}<button class="btn ${r.unlocked?'alt':''}" data-act="fly">Fly again</button><button class="btn alt" data-act="shop">Upgrades</button></div>
   <button class="btn quit" data-act="quit" style="width:100%;margin-top:12px">Quit to main menu</button></div>`}
 ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(a==='showok')showEnd();else if(a==='share')shareTimes();else if(a==='lv'){S.lv=+b.dataset.i;save();home()}else if(a==='fly'){HT=null;if(L().school)startTraining();else newFlight()}else if(a==='shop')shop();else if(a==='home'){HT=null;home()}else if(a==='resume')closeOptions();else if(a==='restart'){PAUSED=false;const t=TRAIN;if(t)startTraining();else newFlight()}else if(a==='quit')quitToMenu();
+  if(a==='hopts')homeOptions();else if(a==='mtog'){setMute(!S.mute);b.textContent=S.mute?'Muted':'On';b.classList.toggle('off',!!S.mute)}else if(a==='ctlh'){S.arc=!S.arc;save();homeOptions()}else if(a==='music'){if(PREV&&musicOn&&!S.mute){PREV=false;musicTick();npSync()}else{PREV=true;if(S.mute){S.mute=0;save()}musicPlay()}}else if(a==='showok')showEnd();else if(a==='share')shareTimes();else if(a==='lv'){S.lv=+b.dataset.i;save();home()}else if(a==='fly'){HT=null;if(L().school)startTraining();else newFlight()}else if(a==='shop')shop();else if(a==='home'){HT=null;home()}else if(a==='resume')closeOptions();else if(a==='restart'){PAUSED=false;const t=TRAIN;if(t)startTraining();else newFlight()}else if(a==='quit')quitToMenu();
   else if(a==='reset'){if(b.dataset.c){S={fp:S.fp,fw:S.fw,arc:S.arc,v2:1,v3:1,v4:1,wal:LV.map(()=>0),ups:[],lv:0,unl:1,best:[],stars:[],bt:[]};for(let i=0;i<LV.length;i++)S.ups[i]=U0();save();home()}else{b.dataset.c=1;b.innerHTML='<b>Tap again to erase everything</b>: levels, currency, upgrades and bests'}}
   else if(a==='ctl2'){S.arc=!S.arc;save();openOptions()}else if(a==='freemenu')freeMenu();else if(a==='tut')startTraining();else if(a==='fplane'){S.fp=b.dataset.k;save();freeMenu()}else if(a==='fwind'){S.fw=+b.dataset.k;save();freeMenu()}else if(a==='free'){ui.hidden=true;startFree(+b.dataset.i)}else if(a==='fmode'){S.fmode=+b.dataset.k;save();freeMenu()}else if(a==='froam'){PAUSED=false;ui.hidden=true;last=performance.now();courseClear()}else if(a==='ctl'){S.arc=!S.arc;save();home()}
   else if(a==='next'){S.lv++;save();newFlight()}
@@ -1409,7 +1445,7 @@ function startFree(i){TUT=null;clearWorld();FREE=TER[i];SEED=S.fmode?137+i*71:rn
   FP=FPL[{prop:'p51',jet:'f18'}[S.fp]||S.fp]||FPL.p51;{const w=WINDS[S.fw??1];WIND.a=rnd(0,6.28);WIND.s=rnd(w[1],w[2])}
   P={pos:new V3(0,0,0),vel:new V3(0,0,-FP.v0),q:new Qt(),fuel:0,bounce:0,boost:false,splash:0,ctl:{e:0,a:0,r:0},pw:{magnet:0,shield:0,double:0},hp:100,dead:0,fuelCap:0,thr:FP.thr?.55:0,crash:0,x:0,y:0,z:0};
   P.pos.y=safeH(0,0,0,-1)+FP.alt-70;updChunks(true);
-  plane=FP===FPL.glider?buildGlider():buildPlane(FP.t);run={dist:0,alt:0,coins:0,rings:0,wrecked:0};tFly=0;msgs=[];flash=0;mode='fly';ui.hidden=true;ptr.clear();PAUSED=false;courseClear();if(S.fmode)buildCourse(i)}
+  plane=FP===FPL.glider?buildGlider():buildPlane(FP.t);run={dist:0,alt:0,coins:0,rings:0,wrecked:0};tFly=0;msgs=[];flash=0;PREV=false;if(LSRC){loopStop();mcur=''}mode='fly';musicTick();ui.hidden=true;ptr.clear();PAUSED=false;courseClear();if(S.fmode)buildCourse(i)}
 function safeH(x,z,dx,dz){let m=-1e9;for(let d=0;d<=900;d+=45)for(const o of[-60,0,60])m=Math.max(m,terrH(x+dx*d-dz*o,z+dz*d+dx*o));return Math.max(m,FREE.water??-999)+70}
 function respawn(){const f=new V3(0,0,-1).applyQuaternion(P.q);f.y=0;if(f.lengthSq()<.01)f.set(0,0,-1);f.normalize();
   P.pos.y=safeH(P.pos.x,P.pos.z,f.x,f.z)+FP.alt-70;P.q.copy(levelQ(0));P.vel.copy(f).multiplyScalar(FP.v0);P.crash=0;P.thr=FP.thr?Math.max(P.thr,.5):0;plane.g.visible=true;say('Back in the air!','#a8ffff')}
@@ -1499,8 +1535,15 @@ function openOptions(){if(!P||!(mode==='fly'||mode==='aim'))return;PAUSED=true;p
   ui.innerHTML=`<div class="panel"><h2>Options</h2><p class="sub" style="margin:0 0 12px">${FREE?'Free Flight · '+FREE.n:TRAIN?'Training flight':L().n} · paused</p>
   <button class="btn" data-act="resume" style="width:100%">Resume</button>
   ${FREE?'':`<button class="btn alt" data-act="restart" style="width:100%;margin-top:10px">Restart ${TRAIN?'training':'flight'}</button>`}
+  ${musicOpts()}
   <button class="ctl" data-act="ctl2" style="margin-top:12px">Pitch controls: <b>${S.arc?'Simple (up = climb)':'Pilot (pull down = climb)'}</b></button>
-  <button class="btn quit" data-act="quit" style="width:100%;margin-top:12px">Quit to main menu</button></div>`}
+  <button class="btn quit" data-act="quit" style="width:100%;margin-top:12px">Quit to main menu</button></div>`;wireVol()}
+function musicOpts(){const v=S.vol??40;return`<div class="mopt"><div class="mrow"><span>\u266a Music</span><button class="mtog${S.mute?' off':''}" data-act="mtog">${S.mute?'Muted':'On'}</button></div>
+  <div class="mrow"><span>Volume</span><input type="range" id="volr" min="0" max="100" step="5" value="${v}"><b id="volv">${v}%</b></div></div>`}
+function wireVol(){const r=document.getElementById('volr');if(!r)return;r.addEventListener('input',()=>{S.vol=+r.value;document.getElementById('volv').textContent=S.vol+'%';musicVol();save();if(S.vol>0&&S.mute){S.mute=0;save();musicPlay();const t=ui.querySelector('[data-act=mtog]');if(t){t.textContent='On';t.classList.remove('off')}}npSync()});r.addEventListener('change',save)}
+function homeOptions(){mode='menu';ui.hidden=false;ui.innerHTML=`<div class="panel"><h2>Options</h2><p class="sub" style="margin:0 0 12px">Settings are saved on this device.</p>${musicOpts()}
+  <button class="ctl" data-act="ctlh" style="margin-top:12px">Pitch controls: <b>${S.arc?'Simple (up = climb)':'Pilot (pull down = climb)'}</b></button>
+  <div class="row"><button class="btn" data-act="home">Done</button></div></div>`;wireVol()}
 function closeOptions(){PAUSED=false;ui.hidden=true;last=performance.now()}
 function quitToMenu(){if(TESTEND){S.lv=TESTEND.lv;TESTEND=null;CINE=null;cpClear()}PAUSED=false;ptr.clear();if(FREE){exitFree();return}TRAIN=false;TUT=null;HT=null;P=null;home()}
 // ---------- Free Flight obstacle course: numbered gates in order, slalom pylons, timed ----------
@@ -1662,7 +1705,7 @@ stage.addEventListener('pointerdown',e=>{if(!ui.hidden)return;const r=stage.getB
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(mode==='aim'&&aimD){aimD.x=x;aimD.y=y;aimSet()}else{const v=ptr.get(e.pointerId);if(v){v.x=x;v.y=y}}});
 function up(e){ptr.delete(e.pointerId);if(mode==='aim'&&aimD){const p=aimD.p;
-  if(p>.12){P.rv=launchV()*p;P.ramp=P.rs;P.vel.copy(RD).multiplyScalar(P.rv);mode='fly';shake=.8}else setAim(0);aimD=null}}
+  if(p>.12){P.rv=launchV()*p;P.ramp=P.rs;P.vel.copy(RD).multiplyScalar(P.rv);PREV=false;if(LSRC){loopStop();mcur=''}mode='fly';shake=.8;musicTick()}else setAim(0);aimD=null}}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const k=e.key;let h=1;
   if(k==='ArrowUp')kE=S.arc?.85:-.85;else if(k==='ArrowDown')kE=S.arc?-.85:.85;else if(k==='ArrowLeft')kA=-.85;else if(k==='ArrowRight')kA=.85;
